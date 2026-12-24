@@ -124,6 +124,21 @@ impl Edit {
         if self.snip_key(vk, mods) {
             return;
         }
+        // While dragging: arrow keys nudge the real OS cursor by 1 px.
+        // Keep it fixed at 1 px so Shift remains free for square/line constraints.
+        if is_arrow && !matches!(self.interact, Interact::None) && !mods.ctrl && !mods.alt {
+            let (dx, dy) = if left {
+                (-1, 0)
+            } else if right {
+                (1, 0)
+            } else if up {
+                (0, -1)
+            } else {
+                (0, 1)
+            };
+            wind::move_cursor_by(dx, dy);
+            return;
+        }
 
         // Selected objects: their actions first (Del, Ctrl+D...), and
         // the arrows nudge them (Shift: 10 px).
