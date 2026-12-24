@@ -22,6 +22,15 @@ use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::Input::KeyboardAndMouse::{ReleaseCapture, SetCapture};
 use windows::Win32::UI::WindowsAndMessaging::*;
 
+pub(crate) fn move_cursor_by(dx: i32, dy: i32) {
+    let mut pt = POINT::default();
+    unsafe {
+        if GetCursorPos(&mut pt).is_ok() {
+            let _ = SetCursorPos(pt.x + dx, pt.y + dy);
+        }
+    }
+}
+
 /// The system cursor for `c`; `None`: no pointer (`Cursor::Hidden`).
 fn cursor_id(c: Cursor) -> Option<PCWSTR> {
     Some(match c {
