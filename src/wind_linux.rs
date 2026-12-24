@@ -12,6 +12,19 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Once;
 use std::time::{Duration, Instant};
 
+pub(crate) fn move_cursor_by(dx: i32, dy: i32) {
+    RUN_DPY.with(|slot| {
+        let dpy = slot.get();
+        if dpy.is_null() {
+            return;
+        }
+        unsafe {
+            XWarpPointer(dpy, 0, 0, 0, 0, 0, 0, dx, dy);
+            XFlush(dpy);
+        }
+    });
+}
+
 // No `x11` crate: libX11 is declared directly (edition 2024 needs `unsafe`
 // around extern blocks). `cargo check` does not link, so this works without
 // libX11-dev installed. The same symbols are declared in capture/hotkey/
@@ -21,6 +34,17 @@ use std::time::{Duration, Instant};
 #[link(name = "X11")]
 unsafe extern "C" {
     fn XOpenDisplay(name: *const c_char) -> *mut c_void;
+    fn XWarpPointer(
+        dpy: *mut c_void,
+        src_w: u64,
+        dest_w: u64,
+        src_x: i32,
+        src_y: i32,
+        src_width: u32,
+        src_height: u32,
+        dest_x: i32,
+        dest_y: i32,
+    ) -> i32;
     fn XCloseDisplay(dpy: *mut c_void) -> c_int;
     fn XInitThreads() -> c_int;
     fn XSync(dpy: *mut c_void, discard: c_int) -> c_int;
