@@ -16,6 +16,27 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
+#[link(name = "CoreFoundation", kind = "framework")]
+unsafe extern "C" {
+    fn CFRelease(cf: *const c_void);
+}
+
+pub(crate) fn move_cursor_by(dx: i32, dy: i32) {
+    unsafe {
+        let ev = CGEventCreate(core::ptr::null());
+        if ev.is_null() {
+            return;
+        }
+        let loc = CGEventGetLocation(ev);
+        CFRelease(ev);
+        let next = CGPoint {
+            x: loc.x + dx as f64,
+            y: loc.y + dy as f64,
+        };
+        let _ = CGWarpMouseCursorPosition(next);
+    }
+}
+
 // --- frameworks -----------------------------------------------------------
 
 // AppKit/Foundation/QuartzCore are used only for Objective-C classes (every
@@ -34,6 +55,9 @@ unsafe extern "C" {}
 #[link(name = "CoreGraphics", kind = "framework")]
 unsafe extern "C" {
     fn CGWindowLevelForKey(key: i32) -> i32;
+    fn CGEventCreate(source: *const c_void) -> *mut c_void;
+    fn CGEventGetLocation(event: *const c_void) -> CGPoint;
+    fn CGWarpMouseCursorPosition(new_cursor_position: CGPoint) -> i32;
     fn CGEventSourceFlagsState(state_id: u32) -> u64;
     fn CGDataProviderCreateWithData(
         info: *mut c_void,
