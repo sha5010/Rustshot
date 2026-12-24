@@ -8,12 +8,7 @@
 use crate::pixbuf::PixBuf;
 
 pub(crate) fn move_cursor_by(dx: i32, dy: i32) {
-    #[cfg(windows)]
-    crate::wind_win::move_cursor_by(dx, dy);
-    #[cfg(target_os = "linux")]
-    crate::wind_linux::move_cursor_by(dx, dy);
-    #[cfg(target_os = "macos")]
-    crate::wind_macos::move_cursor_by(dx, dy);
+    imp::move_cursor_by(dx, dy);
 }
 
 #[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
