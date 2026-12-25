@@ -1,7 +1,9 @@
 name: build-windows-test
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - drag-arrow-cursor
 
 permissions:
   contents: write
