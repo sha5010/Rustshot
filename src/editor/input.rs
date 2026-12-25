@@ -188,7 +188,8 @@ impl Edit {
         }
 
         // Arrow keys nudge / resize the selection (built in, not remappable).
-        if is_arrow && self.sel.is_some() && !mods.ctrl && !mods.alt && self.host.is_none() {
+        // Shift grows the edge outward; Ctrl+Shift shrinks the same edge inward.
+        if is_arrow && self.sel.is_some() && !mods.alt && (!mods.ctrl || mods.shift) && self.host.is_none() {
             let step = self.shot.scale.round().max(1.0);
             let dir = if left {
                 (-1.0, 0.0)
@@ -200,7 +201,24 @@ impl Edit {
                 (0.0, 1.0)
             };
             let mut r = self.sel.unwrap();
-            if mods.shift {
+            if mods.ctrl && mods.shift {
+                let min_size = step;
+                if dir.0 < 0.0 {
+                    let d = step.min((r.w - min_size).max(0.0));
+                    r.x += d;
+                    r.w -= d;
+                } else if dir.0 > 0.0 {
+                    r.w = (r.w - step).max(min_size);
+                }
+                if dir.1 < 0.0 {
+                    let d = step.min((r.h - min_size).max(0.0));
+                    r.y += d;
+                    r.h -= d;
+                } else if dir.1 > 0.0 {
+                    r.h = (r.h - step).max(min_size);
+                }
+                r.clamp_to(self.shot.size.0 as f32, self.shot.size.1 as f32);
+            } else if mods.shift {
                 if dir.0 < 0.0 {
                     r.x -= step;
                     r.w += step;
